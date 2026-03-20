@@ -15,9 +15,17 @@ const heroDesc = document.querySelector("#heroDesc");
 const likeBtn = document.querySelector("#likeBtn");
 const counter = document.querySelector("#counter");
 
+const prevBtn = document.querySelector("#prevBtn");
+const nextBtn = document.querySelector("#nextBtn");
+const playBtn = document.querySelector("#playBtn");
+
 // Variables para el estado de la aplicación
 let currentIndex = 0;
 let likes = {};
+
+let autoPlayId = null;
+let isPlaying = false;
+const AUTO_TIME = 3000; // Tiempo en milisegundos para el autoplay
 
 // Función para renderizar las miniaturas
 function renderThumbs() {
@@ -50,6 +58,38 @@ function renderHero( index ){
   counter.textContent = `${index + 1} / ${data.length}`;
 }
 
+// Actualizar el botón de reproducción
+function updatePlayButton(){}
+
+// Cambiar de imagen automáticamente  
+function changeSlide( newIndex ){
+  heroImg.classList.add("fade-out");
+  setTimeout(() => {
+    currentIndex = newIndex;
+    renderHero( currentIndex );
+    heroImg.classList.remove("fade-out");
+  }, 350);
+}
+
+function nextSlide(){
+  const newIndex = (currentIndex + 1) % data.length;
+  changeSlide( newIndex );
+}
+
+function prevSlide(){
+  const newIndex = (currentIndex - 1 + data.length) % data.length;
+  changeSlide( newIndex );
+}
+
+function startAutoPlay(){
+  autoPlayId = setInterval( () =>{
+    nextSlide();
+  }, AUTO_TIME );
+
+  isPlaying = true;
+  updatePlayButton();
+}
+
 // Evento para manejar el clic en el botón de "Me gusta"
 likeBtn.addEventListener("click", () => {
   const currentItem = data[currentIndex];
@@ -77,3 +117,4 @@ thumbs.addEventListener("click", (e) => {
 });
 
 renderThumbs();
+renderHero( currentIndex );
